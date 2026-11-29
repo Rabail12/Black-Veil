@@ -1,0 +1,21 @@
+# OPTIONAL alternative to `npm run db`: real PostgreSQL + Mailpit (email inbox UI) in Docker.
+# Requires Docker Desktop. Uses the same .env (run `npm run setup` first).
+#   docker compose --env-file .env up -d
+# Then set SMTP_HOST=localhost and SMTP_PORT=1025 in .env and open http://localhost:8025 for mail.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?run npm run setup first}
+      POSTGRES_DB: blackveil
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+
+
+volumes:
+  pgdata:

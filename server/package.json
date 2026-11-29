@@ -1,0 +1,43 @@
+{
+  "name": "black-veil-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=../.env src/server.ts",
+    "start": "node --env-file=../.env dist/server.js",
+    "build": "tsc -p tsconfig.json && node -e \"require('fs').cpSync('src/db/migrations','dist/db/migrations',{recursive:true})\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "migrate": "tsx --env-file=../.env src/db/migrate.ts",
+    "cli": "tsx --env-file=../.env src/cli.ts",
+    "devdb": "tsx --env-file=../.env scripts/devdb.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "13.3.3",
+    "argon2": "0.44.0",
+    "cookie-parser": "1.4.7",
+    "express": "5.1.0",
+    "helmet": "8.1.0",
+    "kysely": "0.28.8",
+    "nodemailer": "7.0.6",
+    "pg": "8.16.3",
+    "pino": "9.9.0",
+    "qrcode": "1.5.4",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "1.4.9",
+    "@types/express": "5.0.3",
+    "@types/node": "22.18.0",
+    "@types/nodemailer": "7.0.1",
+    "@types/pg": "8.15.5",
+    "@types/qrcode": "1.5.5",
+    "@types/supertest": "6.0.3",
+    "embedded-postgres": "17.6.0-beta.15",
+    "supertest": "7.1.4",
+    "tsx": "4.20.5",
+    "typescript": "5.9.2",
+    "vitest": "3.2.4"
+  }
+}
