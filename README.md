@@ -1,4 +1,4 @@
-git # BLACK VEIL: Classified Employee Mission Management System
+# BLACK VEIL: Classified Employee Mission Management System
 
 A security-focused employee portal (PPIT project). Employees sign in with **three factors**: an Argon2id password, then a TOTP code, then a WebAuthn passkey. HR must also have **approved** the account. After that, employees see only their own missions and schedule.
 
