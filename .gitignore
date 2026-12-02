@@ -7,3 +7,4 @@ dist/
 .devdb-test/
 *.log
 .DS_Store
+.vercel/
