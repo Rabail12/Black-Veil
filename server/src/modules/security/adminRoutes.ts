@@ -15,6 +15,16 @@ import { issueEnrollmentLink } from '../employees/service.js';
  */
 export const adminRouter = Router();
 
+/** Only the owner may take action against the owner account (and never via these routes). */
+async function notOwner(req: Request, id: string) {
+  const t = await db.selectFrom('users').select('role').where('id', '=', id).executeTakeFirst();
+  if (t?.role === 'OWNER') {
+    await audit(req, { action: 'ACTION_ON_OWNER_DENIED', outcome: 'DENIED', targetType: 'user', targetId: id,
+      metadata: { path: req.originalUrl.slice(0, 200) } });
+    throw forbidden('The owner account cannot be changed from here.');
+  }
+}
+
 const notSelf = (req: Request, id: string) => {
   if (id === req.auth!.userId) throw forbidden('You cannot perform this action on your own account.');
 };
@@ -111,6 +121,7 @@ adminRouter.get('/users/:id/sessions', async (req, res) => {
 
 adminRouter.delete('/users/:id/sessions', async (req, res) => {
   const id = parseId(req.params.id);
+  await notOwner(req, id);
   const { reason } = parse(z.object({ reason: z.string().trim().min(3).max(500) }).strict(), req.body);
   const n = await revokeAllSessions(id, 'ADMIN_FORCE_LOGOUT');
   await audit(req, { action: 'FORCE_LOGOUT', targetType: 'user', targetId: id, metadata: { reason, sessionsRevoked: n } });
@@ -128,6 +139,7 @@ adminRouter.post('/users/:id/unlock', async (req, res) => {
 adminRouter.post('/users/:id/lock', async (req, res) => {
   const id = parseId(req.params.id);
   notSelf(req, id);
+  await notOwner(req, id);
   const { reason, minutes } = parse(z.object({
     reason: z.string().trim().min(3).max(500), minutes: z.number().int().min(1).max(7 * 24 * 60),
   }).strict(), req.body);
@@ -147,6 +159,7 @@ adminRouter.post('/users/:id/lock', async (req, res) => {
 adminRouter.post('/users/:id/mfa-reset', async (req, res) => {
   const id = parseId(req.params.id);
   notSelf(req, id);
+  await notOwner(req, id);
   const { reason } = parse(z.object({ reason: z.string().trim().min(10).max(500) }).strict(), req.body);
   const u = await db.selectFrom('users').select(['id', 'email', 'status']).where('id', '=', id).executeTakeFirst();
   if (!u) throw notFound();
@@ -170,6 +183,7 @@ adminRouter.post('/users/:id/mfa-reset', async (req, res) => {
 adminRouter.patch('/users/:id/role', async (req, res) => {
   const id = parseId(req.params.id);
   notSelf(req, id);
+  await notOwner(req, id);
   const { role, reason } = parse(z.object({
     role: z.enum(['EMPLOYEE', 'HR', 'SECURITY_ADMIN']), reason: z.string().trim().min(3).max(500),
   }).strict(), req.body);

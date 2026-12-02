@@ -18,4 +18,5 @@ export const testEnv: Record<string, string> = {
   ARGON2_TIME_COST: '1',
   WORK_HOURS_START: '0',
   WORK_HOURS_END: '24',
+  OWNER_EMAIL: 'owner@blackveil.test',
 };

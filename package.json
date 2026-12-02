@@ -13,6 +13,11 @@
     "dev:web": "npm --prefix web run dev",
     "test": "npm --prefix server test",
     "build": "npm --prefix server run build && npm --prefix web run build",
-    "start": "npm --prefix server start"
+    "start": "npm --prefix server start",
+    "secrets": "node scripts/gen-secrets.mjs"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
   }
 }

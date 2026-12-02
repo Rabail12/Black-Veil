@@ -1,6 +1,6 @@
 import type { ColumnType, Generated, Insertable, Selectable } from 'kysely';
 
-export type Role = 'EMPLOYEE' | 'HR' | 'SECURITY_ADMIN';
+export type Role = 'EMPLOYEE' | 'HR' | 'SECURITY_ADMIN' | 'OWNER';
 export type UserStatus = 'INVITED' | 'PENDING_APPROVAL' | 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
 export type LoginStage = 'AWAIT_TOTP' | 'AWAIT_WEBAUTHN';
 export type TokenPurpose = 'ENROLLMENT' | 'PASSWORD_RESET' | 'MFA_RESET';

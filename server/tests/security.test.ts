@@ -303,3 +303,65 @@ describe('rate limiting', () => {
     expect(Number(retryAfter)).toBeGreaterThan(0);
   });
 });
+
+describe('owner bootstrap & powers', () => {
+  let owner: Client;
+  let ownerFactors: Factors;
+
+  it('setup link goes only to OWNER_EMAIL; the owner is active immediately after enrollment', async () => {
+    const s = await new Client(app).get('/setup/status').expect(200);
+    expect(s.body.initialized).toBe(false);
+    await new Client(app).post('/setup/start').expect(202);
+    ownerFactors = await enroll(app, lastLinkFor('owner@blackveil.test'), PW);
+    const { c, res } = await login(app, 'owner@blackveil.test', ownerFactors);
+    expect(res.status).toBe(200);
+    expect(res.body.user.role).toBe('OWNER');
+    owner = c;
+    alice.c = (await login(app, alice.code, alice.f)).c; // her old session ended at the password reset
+    expect((await new Client(app).get('/setup/status')).body.initialized).toBe(true);
+    await new Client(app).post('/setup/start').expect(409); // nobody can re-run setup
+  });
+
+  it('owner inherits HR and Security Admin powers; others cannot use owner routes', async () => {
+    await owner.get('/hr/employees').expect(200);
+    await owner.get('/hr/missions').expect(200);
+    await owner.get('/admin/audit-log').expect(200);
+    await owner.get('/owner/staff').expect(200);
+    await hr.get('/owner/staff').expect(403);
+    await admin.get('/owner/staff').expect(403);
+    await alice.c.get('/owner/staff').expect(403);
+  });
+
+  it('owner can assign a mission (RLS allows OWNER like HR)', async () => {
+    const r = await owner.post('/hr/missions', {
+      assigneeId: alice.id, codename: 'KESTREL', briefing: 'Owner-issued task.', classification: 'CONFIDENTIAL',
+    }).expect(201);
+    await alice.c.get(`/me/missions/${r.body.id}`).expect(200);
+  });
+
+  it('a Security Admin cannot lock, reset or demote the owner', async () => {
+    const o = await db.selectFrom('users').select('id').where('role', '=', 'OWNER').executeTakeFirstOrThrow();
+    await admin.post(`/admin/users/${o.id}/lock`, { reason: 'takeover attempt', minutes: 60 }).expect(403);
+    await admin.post(`/admin/users/${o.id}/mfa-reset`, { reason: 'takeover attempt here' }).expect(403);
+    await admin.patch(`/admin/users/${o.id}/role`, { role: 'EMPLOYEE', reason: 'takeover' }).expect(403);
+    await admin.del(`/admin/users/${o.id}/sessions`, { reason: 'takeover' }).expect(403);
+  });
+
+  it('the database refuses a second owner', async () => {
+    await expect(db.updateTable('users').set({ role: 'OWNER' }).where('email', '=', 'sec@blackveil.test').execute()).rejects.toThrow();
+  });
+
+  it('transfers ownership: roles swap and both must sign in again', async () => {
+    const hrUser = await db.selectFrom('users').select('id').where('email', '=', 'hr@blackveil.test').executeTakeFirstOrThrow();
+    const { c: hrNow } = await login(app, 'hr@blackveil.test', hrFactors);
+    await owner.post('/owner/transfer', { targetUserId: hrUser.id, myNewRole: 'SECURITY_ADMIN', reason: 'handover' }).expect(200);
+    await owner.get('/owner/staff').expect(401);
+    await hrNow.get('/hr/employees').expect(401);
+    const roles = await db.selectFrom('users').select(['email', 'role']).where('email', 'in', ['hr@blackveil.test', 'owner@blackveil.test']).execute();
+    expect(Object.fromEntries(roles.map((r) => [r.email, r.role]))).toEqual({
+      'hr@blackveil.test': 'OWNER', 'owner@blackveil.test': 'SECURITY_ADMIN',
+    });
+    const { c: newOwner } = await login(app, 'hr@blackveil.test', hrFactors);
+    await newOwner.get('/owner/staff').expect(200);
+  });
+});

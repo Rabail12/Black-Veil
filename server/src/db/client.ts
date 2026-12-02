@@ -8,7 +8,8 @@ import type { DB, Role } from './types.js';
  * String-concatenated SQL is never used, which rules out SQL injection.
  * The connection uses the low-privilege app role (no DDL, no BYPASSRLS, not table owner).
  */
-export const pool = new pg.Pool({ connectionString: config.DATABASE_URL, max: 10 });
+// Serverless (Vercel) runs many small instances: keep each one's pool tiny.
+export const pool = new pg.Pool({ connectionString: config.DATABASE_URL, max: process.env.VERCEL ? 3 : 10 });
 
 // An idle connection dropping (e.g. the database restarting) must not crash the API.
 // The pool discards the broken client and opens a new one on the next query.

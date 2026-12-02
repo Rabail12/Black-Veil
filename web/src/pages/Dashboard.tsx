@@ -4,8 +4,9 @@ import { EmployeeView } from './EmployeeView';
 import { HrView } from './HrView';
 import { AdminView } from './AdminView';
 import { AccountView } from './AccountView';
+import { OwnerHome } from './OwnerView';
 
-const ROLE_LABEL = { EMPLOYEE: 'Field Operative', HR: 'HR Personnel', SECURITY_ADMIN: 'Security Administrator' } as const;
+const ROLE_LABEL = { EMPLOYEE: 'Field Operative', HR: 'HR Personnel', SECURITY_ADMIN: 'Security Administrator', OWNER: 'System Owner' } as const;
 
 export function Dashboard() {
   const { user, signOut } = useAuth();
@@ -24,7 +25,8 @@ export function Dashboard() {
       <main className="main">
         {view === 'account' ? <AccountView /> :
           user.role === 'EMPLOYEE' ? <EmployeeView /> :
-          user.role === 'HR' ? <HrView /> : <AdminView />}
+          user.role === 'HR' ? <HrView /> :
+          user.role === 'OWNER' ? <OwnerHome /> : <AdminView />}
       </main>
     </div>
   );

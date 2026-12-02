@@ -44,6 +44,11 @@ const schema = z.object({
   SMTP_PASS: z.string().optional(),
   SMTP_SECURE: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   MAIL_FROM: z.string().default('BLACK VEIL <no-reply@blackveil.local>'),
+
+  // The system owner. On first run, the setup link is emailed ONLY to this address,
+  // so whoever controls this inbox becomes the owner, not whoever visits the site first.
+  OWNER_EMAIL: z.preprocess((v) => (v === '' ? undefined : v), z.string().email().optional()),
+  OWNER_NAME: z.string().min(2).max(120).default('System Owner'),
 });
 
 function parseKeyRing(spec: string): Map<number, Buffer> {

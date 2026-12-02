@@ -2,13 +2,8 @@ import { sql } from 'kysely';
 import { createApp } from './app.js';
 import { config } from './config/env.js';
 import { db } from './db/client.js';
+import { housekeeping } from './housekeeping.js';
 import { logger } from './lib/logger.js';
-
-async function housekeeping() {
-  await db.deleteFrom('login_challenges').where('expires_at', '<', sql<Date>`now()`).execute();
-  await db.deleteFrom('enrollment_sessions').where('expires_at', '<', sql<Date>`now()`).execute();
-  await db.deleteFrom('rate_limits').where('window_start', '<', sql<Date>`now() - interval '1 day'`).execute();
-}
 
 async function main() {
   await sql`SELECT 1`.execute(db); // fail fast if the DB is unreachable

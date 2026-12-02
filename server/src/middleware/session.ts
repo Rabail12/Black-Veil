@@ -62,11 +62,16 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction) {
   next();
 }
 
-/** Deny-by-default role guard. Denials are audited (useful for spotting probing). */
+/**
+ * Deny-by-default role guard. Denials are audited (useful for spotting probing).
+ * The OWNER inherits HR and SECURITY_ADMIN powers, but not EMPLOYEE routes
+ * (the owner has no missions of their own).
+ */
 export function requireRole(...roles: Role[]) {
   return async (req: Request, _res: Response, next: NextFunction) => {
     if (!req.auth) return next(unauthorized());
-    if (!roles.includes(req.auth.role)) {
+    const ownerInherits = req.auth.role === 'OWNER' && roles.some((r) => r === 'HR' || r === 'SECURITY_ADMIN');
+    if (!roles.includes(req.auth.role) && !ownerInherits) {
       await audit(req, { action: 'ACCESS_DENIED_ROLE', outcome: 'DENIED',
         metadata: { path: req.originalUrl.slice(0, 200), method: req.method, required: roles } });
       return next(forbidden());

@@ -4,6 +4,17 @@ A security-focused employee portal (PPIT project). Employees sign in with **thre
 
 Design and threat model: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+> **Want one shared online copy, with you as owner and real invitation emails?** Follow [docs/DEPLOY.md](docs/DEPLOY.md) (Vercel + Neon + Gmail). The rest of this page is about running it on your own PC for development.
+
+## Roles
+
+| Role | Can do |
+|---|---|
+| **Owner** (one at a time) | Everything below, plus invite/approve/suspend staff and transfer ownership. Created through the first-run setup link sent to `OWNER_EMAIL`. |
+| **HR Personnel** | Invite, approve, suspend and deactivate employees; assign missions and schedules |
+| **Security Administrator** | Alerts, audit log, login events, lock/unlock, force logout, MFA reset (cannot act on the owner) |
+| **Employee** | See and update only their own missions and schedule |
+
 ## Prerequisites (one-time, on your machine)
 
 | You need | Why | Notes |

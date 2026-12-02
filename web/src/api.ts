@@ -4,7 +4,7 @@
  * The UI hides things by role for convenience only — the server enforces everything.
  */
 
-export type Role = 'EMPLOYEE' | 'HR' | 'SECURITY_ADMIN';
+export type Role = 'EMPLOYEE' | 'HR' | 'SECURITY_ADMIN' | 'OWNER';
 export interface SessionUser { id: string; role: Role; employeeCode: string; email: string }
 
 export class ApiError extends Error {

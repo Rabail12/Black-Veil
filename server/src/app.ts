@@ -14,6 +14,8 @@ import { hrRouter } from './modules/employees/hrRoutes.js';
 import { meRouter } from './modules/me/routes.js';
 import { employeeMissionsRouter, employeeScheduleRouter } from './modules/missions/employeeRoutes.js';
 import { adminRouter } from './modules/security/adminRoutes.js';
+import { ownerRouter } from './modules/owner/routes.js';
+import { setupRouter } from './modules/setup/routes.js';
 
 export function createApp() {
   const app = express();
@@ -34,13 +36,15 @@ export function createApp() {
   api.get('/health', (_req, res) => { res.json({ ok: true }); });
   api.use('/auth', authRouter);
   api.use('/enrollment', enrollmentRouter);
+  api.use('/setup', setupRouter);
 
   // Deny-by-default: every router below has an explicit role guard at mount time.
   api.use('/me/missions', requireAuth, requireRole('EMPLOYEE'), employeeMissionsRouter);
   api.use('/me/schedule', requireAuth, requireRole('EMPLOYEE'), employeeScheduleRouter);
   api.use('/me', requireAuth, meRouter);   // profile, passkeys, sessions — any role
-  api.use('/hr', requireAuth, requireRole('HR'), hrRouter);
-  api.use('/admin', requireAuth, requireRole('SECURITY_ADMIN'), adminRouter);
+  api.use('/hr', requireAuth, requireRole('HR'), hrRouter);                      // OWNER inherits
+  api.use('/admin', requireAuth, requireRole('SECURITY_ADMIN'), adminRouter);   // OWNER inherits
+  api.use('/owner', requireAuth, requireRole('OWNER'), ownerRouter);
   api.use(notFoundHandler);
 
   app.use('/api/v1', api);

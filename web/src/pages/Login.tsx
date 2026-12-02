@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { startAuthentication } from '@simplewebauthn/browser';
-import { ApiError, errMsg, post, type SessionUser } from '../api';
+import { ApiError, errMsg, get, post, type SessionUser } from '../api';
 import { Brand, ErrorBox, useAuth } from '../App';
 
 type Stage = 'PASSWORD' | 'TOTP' | 'WEBAUTHN';
@@ -18,6 +18,8 @@ export function Login() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [setup, setSetup] = useState<{ initialized: boolean; ownerEmailConfigured: boolean; ownerHint: string | null } | null>(null);
+  useEffect(() => { get<typeof setup>('/setup/status').then(setSetup).catch(() => setSetup(null)); }, []);
 
   const handle = async (fn: () => Promise<void>) => {
     setBusy(true); setError(null);
@@ -62,6 +64,17 @@ export function Login() {
         <div className="steps" aria-label={`Step ${step} of 3`}>
           {[1, 2, 3].map((i) => <span key={i} className={i <= step ? 'done' : ''} />)}
         </div>
+        {setup && !setup.initialized && stage === 'PASSWORD' && (
+          <div className="alert info">
+            <strong>First-time setup.</strong> This system has no owner yet.{' '}
+            {setup.ownerEmailConfigured
+              ? <>A setup link can be sent to the configured owner address ({setup.ownerHint}).
+                  <button type="button" className="full" disabled={busy} onClick={() => handle(async () => {
+                    setInfo((await post<{ message: string }>('/setup/start')).message + ' Open it to create the owner account.');
+                  })}>Send owner setup link</button></>
+              : <>Set <code>OWNER_EMAIL</code> in the server configuration, then reload.</>}
+          </div>
+        )}
         {info && <div className="alert info">{info}</div>}
         <ErrorBox error={error} />
 

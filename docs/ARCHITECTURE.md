@@ -15,6 +15,8 @@ Status: **IMPLEMENTED (v0.2)**. See the implementation notes below for where the
 | Dev database | Docker Compose | Embedded PostgreSQL 17 (`npm run db`); Docker Compose kept as an option | No Docker required on the dev machine |
 | Lock checks | — | Lock expiry is compared in SQL (`locked_until > now()`) | Avoids app/DB clock-skew bugs (found by the tests) |
 | Staff accounts | — | HR manages EMPLOYEE accounts only; HR/Admin accounts are created and approved via the server CLI | Separation of duties: nobody can approve their own peers over HTTP |
+| Owner role (v0.3) | — | A single OWNER, bootstrapped by a setup link emailed only to OWNER_EMAIL; inherits all HR and Security Admin powers, manages staff, can transfer ownership. A unique DB index enforces one owner; Security Admins cannot act on the owner | Requested for a hosted, single-tenant deployment. Trade-off: one account holds all power, mitigated by 3-factor login, audit logging of every owner action, and ownership transfer revoking both sessions |
+| Hosting (v0.3) | Single server | Vercel serverless function (api/index.js) + static SPA; Neon Postgres; Gmail SMTP. waitUntil keeps background email sends alive after the response | See docs/DEPLOY.md |
 | Impossible-travel detection | GeoIP | Not implemented. Risk rules: new device, new /24 network, recent failures, off-hours, recovery-code use | Needs a licensed GeoIP database |
 
 Scope: PPIT project. Backend security is the primary concern; UI is deliberately minimal.

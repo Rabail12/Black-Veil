@@ -78,7 +78,7 @@ function Users() {
             <td className="mono">{u.employeeCode}</td><td className="small">{u.email}</td><td className="mono small">{u.role}</td>
             <td><Badge v={u.status} />{u.lockedUntil && new Date(u.lockedUntil) > new Date() && <> <Badge v="LOCKED" /></>}</td>
             <td>{u.failedLoginCount}</td>
-            <td><div className="row">
+            <td>{u.role === 'OWNER' ? <span className="small muted">System owner (protected)</span> : <div className="row">
               <button onClick={() => { const r = reason('Force logout'); if (r) act(() => del(`/admin/users/${u.id}/sessions`, { reason: r }), 'Sessions revoked.'); }}>Force logout</button>
               {u.lockedUntil && new Date(u.lockedUntil) > new Date()
                 ? <button onClick={() => act(() => post(`/admin/users/${u.id}/unlock`), 'Unlocked.')}>Unlock</button>
@@ -87,7 +87,7 @@ function Users() {
               <select style={{ width: 'auto' }} value={u.role} onChange={(e) => { const r = reason(`Change role to ${e.target.value}`); if (r) act(() => patch(`/admin/users/${u.id}/role`, { role: e.target.value, reason: r }), 'Role changed.'); }}>
                 <option>EMPLOYEE</option><option>HR</option><option>SECURITY_ADMIN</option>
               </select>
-            </div></td>
+            </div>}</td>
           </tr>))}
         </tbody>
       </table></div>

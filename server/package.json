@@ -11,10 +11,12 @@
     "migrate": "tsx --env-file=../.env src/db/migrate.ts",
     "cli": "tsx --env-file=../.env src/cli.ts",
     "devdb": "tsx --env-file=../.env scripts/devdb.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "migrate:prod": "node dist/db/migrate.js"
   },
   "dependencies": {
     "@simplewebauthn/server": "13.3.3",
+    "@vercel/functions": "2.2.13",
     "argon2": "0.44.0",
     "cookie-parser": "1.4.7",
     "express": "5.1.0",

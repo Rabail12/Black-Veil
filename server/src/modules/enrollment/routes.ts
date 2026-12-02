@@ -175,8 +175,11 @@ enrollmentRouter.post('/complete', async (req, res) => {
   const codes = await db.transaction().execute(async (trx) => {
     const c = await issueRecoveryCodes(user.id, trx);
     if (es.purpose === 'ENROLLMENT') {
-      await trx.updateTable('users').set({ status: 'PENDING_APPROVAL', status_changed_at: new Date(), updated_at: new Date() })
-        .where('id', '=', user.id).where('status', '=', 'INVITED').execute();
+      // Everyone waits for approval except the owner: there is nobody above them, and
+      // their invitation could only have reached the OWNER_EMAIL inbox.
+      await trx.updateTable('users').set({
+        status: user.role === 'OWNER' ? 'ACTIVE' : 'PENDING_APPROVAL', status_changed_at: new Date(), updated_at: new Date(),
+      }).where('id', '=', user.id).where('status', '=', 'INVITED').execute();
     }
     await trx.deleteFrom('enrollment_sessions').where('id', '=', es.id).execute();
     return c;
@@ -186,8 +189,10 @@ enrollmentRouter.post('/complete', async (req, res) => {
     actorId: user.id, actorRole: user.role });
   res.json({
     recoveryCodes: codes,
-    message: es.purpose === 'ENROLLMENT'
-      ? 'Enrollment complete. Your account is awaiting HR approval.'
-      : 'Your factors have been re-registered. You can now sign in.',
+    message: es.purpose !== 'ENROLLMENT'
+      ? 'Your factors have been re-registered. You can now sign in.'
+      : user.role === 'OWNER'
+        ? 'Owner setup complete. You can now sign in.'
+        : 'Enrollment complete. Your account is awaiting approval.',
   });
 });
